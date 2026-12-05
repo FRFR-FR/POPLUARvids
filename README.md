@@ -1,31 +1,36 @@
-# POPLUARvids — 7 Most Dangerous Creatures in the Ocean
+# POPLUARvids — Faceless 3D Documentary Production
 
-This project is now a 15-minute wildlife documentary about seven dangerous marine and coastal-water animals. It uses real, species-matched footage only. No 3D visualisations or AI-generated animal footage are required.
+## Canonical visual production system
 
-## The seven creatures
-1. Box jellyfish
-2. Saltwater (estuarine) crocodile
-3. Great white shark
-4. Bull shark
-5. Tiger shark
-6. Blue-ringed octopus
-7. Reef stonefish
+All authored documentary scenes use the imported-asset, minimalist 3D documentary pipeline in tools/documentary_scene/. The visual direction uses broad characteristics of faceless 3D documentary channels such as Fern; it does not copy proprietary scene files, models, or exact shot designs.
 
-This is an editorial selection, not a claim that one universal scientific ranking exists. The Florida Museum's International Shark Attack File identifies white, tiger, and bull sharks as the three shark species most repeatedly implicated in serious incidents. NOAA identifies the Australian box jellyfish as the most venomous marine animal; health authorities also warn about blue-ringed octopuses and stonefish. Estuarine crocodiles are dangerous in coastal waterways and sometimes come ashore on beaches.
+### Character language
+- Smooth, blank, expressionless human figures with no visible eyes, mouth or facial animation.
+- Neutral white figures are the default; red and blue are reserved for meaningful character/story roles.
+- Imported clothing and role-specific uniforms are preferred where a scene calls for them.
+- Character movement must be readable and physically coherent: hands stay in front when reaching, contact is visible, grips align with the prop, and the object follows the hand during a lift.
 
-## Footage plan
-- 42 clips total: six different shot types per creature
-- Each clip is budgeted for 21.428571 seconds of the edit
-- Total target runtime: 900 seconds (15:00)
-- Output footage: silent H.264 MP4, minimum 1280x720
-- One candidate is downloaded and verified before the next clip is attempted
-- Failed candidates are skipped automatically; the script tries the next species-matched candidate
-- The report and creator/source attributions are uploaded with the footage artifact
+### Environment language
+- Primarily sparse, controlled interiors and built environments.
+- Use externally published 3D rooms, offices, corridors, kitchens, cabinets, desks, chairs and practical props.
+- Do not use forest, landscape, foliage, wildlife or generic nature scenes as the default visual environment.
+- No procedural or AI-generated characters, props, furniture, room geometry, or textures. The renderer may assemble scenes, position imported objects, set cameras/lights, and animate imported rigs/props.
+- Imported source assets must be CC0 or otherwise clearly licensed for the intended video use. Prefer full-quality assets with 2K or higher textures.
 
-## Download
-Run **Actions → Download seven dangerous ocean creatures sequentially**. The workflow reads `PIXABAY_API_KEY` from the GitHub Actions secret, downloads one clip at a time, checks species tags and media format, and uploads the successful clips plus a CSV report.
+### Rendering standards
+- Primary output: H.264 MP4, 1280x720, 24 fps.
+- No captions, UI overlays, placeholder models, or unverified asset substitutions.
+- A render is not approved until its MP4 passes technical validation and QA frames are visually checked.
 
-The downloader does not print or expose the API key. It will leave a clip marked unresolved rather than silently substituting a different species.
+## Current 5-second pipeline test
 
-## Rendering
-Rendering remains a separate, manual workflow. It is intentionally not triggered by footage downloads. Before rendering, the 42 clips must be visually checked and placed under `assets/clips/` with their manifest filenames. The render script refuses to start when files are missing.
+Run Actions -> Render imported-asset faceless documentary scene. The workflow downloads:
+- Grab3D Home Office: full-quality CC0 model with 2K PBR textures and imported furniture.
+- tevy Office Desk: CC0 desk set with separate practical objects, including a mug.
+- KinemIQ / Quaternius humanoid animation archive: CC0 mannequin and motion clips, including a pick-up action.
+
+The renderer fails closed if it cannot find a compatible rig, pick-up animation, or separate hand-sized prop. It does not silently replace missing elements with procedural assets.
+
+## Legacy footage research
+
+The sequential stock-footage download scripts and marine-footage manifests are retained as research/import utilities. They are not production renderers. All authored 3D documentary scenes use the imported-asset scene pipeline above.
