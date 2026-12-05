@@ -1,0 +1,71 @@
+name: Render imported-asset faceless documentary scene
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/documentary_scene/**"
+      - "render.py"
+      - ".github/workflows/render-faceless-documentary.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imported-faceless-documentary-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out POPLUARvids
+        uses: actions/checkout@v4
+
+      - name: Install Blender and validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg python3-numpy
+          blender --version
+          ffmpeg -version | head -n 2
+
+      - name: Download externally licensed 3D assets
+        run: python3 tools/documentary_scene/download_assets.py
+
+      - name: Render 5-second 720p documentary scene
+        run: blender -b --python tools/documentary_scene/render_scene.py
+
+      - name: Validate MP4
+        run: |
+          test -s output/fern_documentary/fern_faceless_office_pickup_720p.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,codec_type -of json output/fern_documentary/fern_faceless_office_pickup_720p.mp4
+          python3 - <<'PY'
+          import json, subprocess
+          p = "output/fern_documentary/fern_faceless_office_pickup_720p.mp4"
+          data = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries",
+              "format=duration:stream=codec_type,width,height", "-of", "json", p
+          ]))
+          video = next(s for s in data["streams"] if s["codec_type"] == "video")
+          duration = float(data["format"]["duration"])
+          assert video["width"] == 1280 and video["height"] == 720, video
+          assert abs(duration - 5.0) < 0.15, duration
+          assert not any(s["codec_type"] == "audio" for s in data["streams"]), data["streams"]
+          print(f"VALIDATED: {video['width']}x{video['height']} {duration:.3f}s, silent")
+          PY
+
+      - name: Upload scene, QA stills and asset report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fern-Faceless-Office-Pickup-720p
+          path: |
+            output/fern_documentary/fern_faceless_office_pickup_720p.mp4
+            output/fern_documentary/qa_frame_*.png
+            output/fern_documentary/render_report.json
+            assets/imported/fern_documentary/asset_manifest.json
+          if-no-files-found: error
+          retention-days: 14
